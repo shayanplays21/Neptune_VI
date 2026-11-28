@@ -33,7 +33,7 @@ pub(crate) fn sampled(frame: u64) -> bool {
     let every = *EVERY.get_or_init(|| {
         std::env::var("VICTORY_GPU_TIME_EVERY").ok().and_then(|v| v.parse().ok()).filter(|&n| n > 0).unwrap_or(30)
     });
-    frame % every == 0
+    frame.is_multiple_of(every)
 }
 
 /// What a stamp's interval is charged to.
