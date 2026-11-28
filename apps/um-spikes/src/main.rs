@@ -57,7 +57,7 @@ fn main() {
     spike!("gpu", "adapter=\"{}\" driver={}", g.name, g.driver);
     // A free-RAM guard shared by S1 and S3: never plan more than half of what is free.
     let free = gpu::avail_phys();
-    let s1_mib = s1_mib.min(free / 2 >> 20).max(64);
+    let s1_mib = s1_mib.min((free / 2) >> 20).max(64);
     for s in only.split(',') {
         let r = catch_unwind(AssertUnwindSafe(|| match s {
             "s1" => s1::run(&g, s1_mib),
