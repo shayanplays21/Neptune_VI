@@ -770,7 +770,7 @@ fn ask_once_quiet(ranges: &[(usize, usize)]) {
                 HOT_LEFT.load(std::sync::atomic::Ordering::Relaxed)
             );
         }
-        if crate::shadow::copy_changed() && frame % 512 == 0 {
+        if crate::shadow::copy_changed() && frame.is_multiple_of(512) {
             let [read, differed] = crate::shadow::copy_changed_stats();
             let [quiet, through] = crate::shadow::quiet_back_stats();
             if watch_4k() {
