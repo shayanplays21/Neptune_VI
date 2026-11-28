@@ -8828,15 +8828,15 @@ impl Meter {
                         if let Some((hwnd, text)) = &newest
                             && *text != shown
                         {
-                                let wide: Vec<u16> = text.encode_utf16().chain([0]).collect();
-                                // SAFETY: a window handle and a NUL-terminated text.
-                                unsafe {
-                                    let _ = SetWindowTextW(
-                                        HWND(*hwnd as *mut _),
-                                        PCWSTR(wide.as_ptr()),
-                                    );
-                                }
-                                shown.clone_from(text);
+                            let wide: Vec<u16> = text.encode_utf16().chain([0]).collect();
+                            // SAFETY: a window handle and a NUL-terminated text.
+                            unsafe {
+                                let _ = SetWindowTextW(
+                                    HWND(*hwnd as *mut _),
+                                    PCWSTR(wide.as_ptr()),
+                                );
+                            }
+                            shown.clone_from(text);
                         }
                         std::thread::sleep(Duration::from_millis(100));
                     }
