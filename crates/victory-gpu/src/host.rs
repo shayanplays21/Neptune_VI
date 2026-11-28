@@ -4658,7 +4658,7 @@ impl Host {
                 (|| -> windows::core::Result<()> {
                     allocator.Reset()?;
                     list.Reset(allocator, None)?;
-                    let span = crate::prof::span_begin(&list);
+                    let span = crate::prof::span_begin(list);
                     for ((shadow, ranges), (copies, masked)) in dirty.iter().zip(&sends) {
                         let Some((Some(staging), before, size)) = shadow.card_sides() else {
                             continue;
@@ -4733,7 +4733,7 @@ impl Host {
                         crate::shadow::CARD_STATS[0].fetch_add(parts.iter().map(|&(a, b, _)| (b - a) as u64).sum::<u64>(), Ordering::Relaxed);
                         crate::shadow::CARD_STATS[1].fetch_add(parts.len() as u64, Ordering::Relaxed);
                     }
-                    crate::prof::span_end(&list, span, "card sync");
+                    crate::prof::span_end(list, span, "card sync");
                     list.Close()?;
                     self.queue.ExecuteCommandLists(&[Some(list.cast()?)]);
                     Ok(())
@@ -4884,7 +4884,7 @@ impl Host {
                         plan.inflight = every;
                         plan.inflight_landed = inflight.landed;
                     }
-                    crate::prof::span_end(&list, span, "card compare");
+                    crate::prof::span_end(list, span, "card compare");
                     list.Close()?;
                     list.cast()
                 })()
@@ -5647,7 +5647,7 @@ impl Host {
                     for &(i, lo, hi, at) in &pieces {
                         list.CopyBufferRegion(fetched, at, &plan.ranges[i].shadow.buffer, lo as u64, (hi - lo) as u64);
                     }
-                    crate::prof::span_end(&list, span, "card back copy");
+                    crate::prof::span_end(list, span, "card back copy");
                     list.Close()?;
                     self.queue.ExecuteCommandLists(&[Some(list.cast()?)]);
                     self.card_sent();
@@ -7905,8 +7905,8 @@ fn rearm_guard(page: usize) {
     }
 }
 
-/// Copies `len` bytes from `src` to `dst` unless a source page is not
-/// readable.
+// Copies `len` bytes from `src` to `dst` unless a source page is not
+// readable.
 thread_local! {
     /// The source range of the plain copy this thread is in the middle of, and whether a page
     /// of it turned out not to be there ([`fast_copy`]).
@@ -8825,8 +8825,9 @@ impl Meter {
                     loop {
                         let next = PENDING.lock().unwrap_or_else(|e| e.into_inner()).take();
                         newest = next.or(newest);
-                        if let Some((hwnd, text)) = &newest {
-                            if *text != shown {
+                        if let Some((hwnd, text)) = &newest
+                            && *text != shown
+                        {
                                 let wide: Vec<u16> = text.encode_utf16().chain([0]).collect();
                                 // SAFETY: a window handle and a NUL-terminated text.
                                 unsafe {
@@ -8836,7 +8837,6 @@ impl Meter {
                                     );
                                 }
                                 shown.clone_from(text);
-                            }
                         }
                         std::thread::sleep(Duration::from_millis(100));
                     }
