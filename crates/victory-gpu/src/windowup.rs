@@ -109,10 +109,10 @@ pub(crate) fn alloc(n: u64) -> Option<Chunk> {
             } else if POOLED.load(Ordering::Relaxed) + SLAB <= most()
                 && let Some(slab) = make(SLAB, false)
             {
-                    let total = POOLED.fetch_add(SLAB, Ordering::Relaxed) + SLAB;
-                    PEAK.fetch_max(total, Ordering::Relaxed);
-                    pool.slabs.push(slab);
-                    (pool.cur, pool.at) = (pool.slabs.len() - 1, 0);
+                let total = POOLED.fetch_add(SLAB, Ordering::Relaxed) + SLAB;
+                PEAK.fetch_max(total, Ordering::Relaxed);
+                pool.slabs.push(slab);
+                (pool.cur, pool.at) = (pool.slabs.len() - 1, 0);
             }
         }
         if fits(pool) {
